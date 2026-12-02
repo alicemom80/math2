@@ -2,7 +2,7 @@
   "name": "elephant-numbers-step2",
   "private": true,
   "version": "0.1.0",
-  "description": "코끼리와 숫자 친구들 — 유아 숫자 학습 웹앱",
+  "description": "코코와 숫자 친구들 — 유아 숫자 학습 웹앱",
   "type": "module",
   "scripts": {
     "predev": "node scripts/voice-manifest.mjs",

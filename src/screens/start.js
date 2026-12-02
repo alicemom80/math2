@@ -35,7 +35,7 @@ export const startScreen = {
     if (!isInApp()) root.addEventListener('pointerdown', enterFullscreen, { once: true });
     root.append(
       art('character', 'elephant', { class: 'hero', alt: '코끼리' }),
-      h('h1', {}, '코끼리와 숫자 친구들 (2단계)'),
+      h('h1', {}, '코코와 숫자 친구들 (2단계)'),
       roundButton('play', '시작', start),
       h('div', { class: 'credit above', 'aria-hidden': 'true' }, h('i', { class: 'igicon' }), 'instagram ', h('b', {}, '@alicemom80')),
       h('div', { class: 'copyright', 'aria-hidden': 'true' }, '© 2026 alicemom80. All rights reserved.'),
