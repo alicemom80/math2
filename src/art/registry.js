@@ -34,7 +34,7 @@ const PROPS = [
 // 그려 둔 소품 (webp). 나머지 소품은 svg를 쓴다.
 const DRAWN_PROPS = ['bush', 'fish', 'shell', 'footprint', 'dino-egg'];
 // 그려 둔 아이콘·배경 (webp)
-const DRAWN_ICONS = ['settings', 'speaker', 'star'];
+const DRAWN_ICONS = ['back', 'check', 'close', 'home', 'play', 'settings', 'speaker', 'star']; // 쿠니네 앱과 같은 동그란 버튼 그림
 const DRAWN_BACKGROUNDS = BACKGROUNDS; // 배경은 모두 그림
 
 const KINDS = {
