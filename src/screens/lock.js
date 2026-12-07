@@ -1,7 +1,7 @@
 // 잠금 화면: 놀이 시간이 다 되면. 잠든 코끼리 + 화면 밖 미션. 부모님이 1초 누르면 다시 논다.
 import { h, art } from '@공통/widgets/dom.js';
 import { holdable, PARENT_HOLD_MS } from '../widgets/hold.js';
-import { pickMission, unlockChange } from '../app/playtime.js';
+import { pickMission, unlockChange, capReached } from '../app/playtime.js';
 import { stopVoice } from '../audio/voice.js';
 import { LOCK_TEXT, lockLine, UNLOCK_TEXT } from '../audio/script.js';
 
@@ -24,7 +24,7 @@ export const lockScreen = {
       art('character', 'elephant', { class: 'sleepy', alt: '잠든 코끼리' }),
       h('p', {}, LOCK_TEXT),
       h('p', { class: 'mission' }, mission),
-      hold,
+      ...(capReached(app.progress) ? [] : [hold]), // 하루 최대 시간을 다 쓰면 풀기 버튼이 없다
     );
     app.say(lockLine(mission));
   },

@@ -3,6 +3,7 @@
 import { pickOne } from '@공통/games/logic.js';
 
 export const MINUTE = 60_000;
+export const MORE_MINUTES = 5; // 한 번에 늘려 주는 시간(분)
 export const WARN_BEFORE_MS = MINUTE; // 끝나기 1분 전에 알림
 const TICK_MS = 1000;
 const MAX_GAP_MS = 5000; // 기기가 잠들었다 깨어난 틈은 이만큼만 센다
@@ -36,12 +37,22 @@ export function tickChange(p, ms, today) {
   return { usedMs: p.usedMs + ms };
 }
 
-/** 지금부터 minutes분 더 놀 수 있게 한다 (이미 넘긴 시간은 메워 준다). 부모 메뉴 "15분 더 놀기"도 이것. */
-export const moreTimeChange = (p, minutes) => ({
-  bonusMs: p.bonusMs + Math.max(p.usedMs - limitMs(p), 0) + minutes * MINUTE,
-});
-/** 잠금 해제: 지금부터 정한 시간(limitMin)만큼 */
-export const unlockChange = (p) => moreTimeChange(p, p.limitMin);
+export const DAILY_MAX_MIN = 30; // 하루에 놀 수 있는 시간의 맨 위 (늘려도 이만큼까지만)
+/** 하루 최대 시간(DAILY_MAX_MIN분)까지 다 열어 줬는가 */
+export const capReached = (p) => limitMs(p) >= DAILY_MAX_MIN * MINUTE;
+/** 주소 끝에 ?test=1 을 붙였을 때만 시험용 버튼이 보인다 */
+export const testMode = () => typeof location !== 'undefined' && /[?&]test=1/.test(location.search);
+/**
+ * 지금부터 minutes분 더 놀 수 있게 한다 (이미 넘긴 시간은 메워 준다).
+ * 단, 하루에 놀 수 있는 시간은 합쳐서 DAILY_MAX_MIN분까지. 더 줄 수 없으면 변경 없음({}).
+ */
+export const moreTimeChange = (p, minutes) => {
+  const newLimit = Math.min(Math.max(p.usedMs, limitMs(p)) + minutes * MINUTE, DAILY_MAX_MIN * MINUTE);
+  if (newLimit <= p.usedMs) return {};
+  return { bonusMs: newLimit - p.limitMin * MINUTE };
+};
+/** 잠금 해제: 지금부터 MORE_MINUTES분만큼 (하루 최대 시간 안에서) */
+export const unlockChange = (p) => moreTimeChange(p, MORE_MINUTES);
 /** 부모 메뉴 "1분 (시험용)" */
 export const testLimitChange = () => ({ limitMin: 1, usedMs: 0, bonusMs: 0 });
 

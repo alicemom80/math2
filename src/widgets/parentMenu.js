@@ -1,9 +1,8 @@
 // 부모님 메뉴 (자물쇠 1초 누르기로 열림). 부모님용이라 글자로 된 메뉴.
 import { h } from '@공통/widgets/dom.js';
-import { remainingMs, MINUTE, moreTimeChange, testLimitChange, resetChange } from '../app/playtime.js';
+import { remainingMs, MINUTE, MORE_MINUTES, DAILY_MAX_MIN, capReached, testMode, moreTimeChange, testLimitChange, resetChange } from '../app/playtime.js';
 import { SAVANNA } from '../villages/savanna.js';
 
-const MORE_MINUTES = 15;
 const DEFAULT_LIMIT_MIN = 15;
 
 /** 켜짐/꺼짐 버튼 */
@@ -57,11 +56,11 @@ export function createParentMenu(stage, app) {
       { class: 'panel', role: 'dialog', 'aria-modal': 'true', 'aria-label': '부모님 메뉴' },
       h('h3', {}, '부모님 메뉴'),
       h('div', { class: 'left' }, `오늘 남은 놀이 시간: 약 ${left}분 · 스티커 ${p.stickers.length}/${SAVANNA.animals.length}`),
-      row('놀이 시간', h('button', { onclick: () => apply((q) => moreTimeChange(q, MORE_MINUTES), `${MORE_MINUTES}분 더 놀 수 있어요`) }, `${MORE_MINUTES}분 더 놀기`)),
+      row('놀이 시간', h('button', { onclick: () => capReached(app.progress) ? app.toast(`오늘은 최대 ${DAILY_MAX_MIN}분까지 놀 수 있어요`) : apply((q) => moreTimeChange(q, MORE_MINUTES), `${MORE_MINUTES}분 더 놀 수 있어요 (하루 최대 ${DAILY_MAX_MIN}분)`) }, `${MORE_MINUTES}분 더 놀기`)),
       row(
         '시간 제한',
         h('button', { class: p.limitMin === DEFAULT_LIMIT_MIN ? 'on' : '', onclick: () => apply({ limitMin: DEFAULT_LIMIT_MIN }) }, `${DEFAULT_LIMIT_MIN}분`),
-        h('button', { class: p.limitMin === 1 ? 'on' : '', onclick: () => apply(testLimitChange, '1분 뒤에 잠겨요 (시험용)') }, '1분 (시험용)'),
+        testMode() ? h('button', { class: p.limitMin === 1 ? 'on' : '', onclick: () => apply(testLimitChange, '1분 뒤에 잠겨요 (시험용)') }, '1분 (시험용)') : null,
       ),
       row('모든 마을 열기', toggle(p.allOpen, '모든 마을 열기', () => {
         apply((q) => ({ allOpen: !q.allOpen }));

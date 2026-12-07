@@ -1,6 +1,6 @@
 import { describe, test, expect, vi, beforeEach, afterEach } from 'vitest';
 import {
-  MINUTE, limitMs, remainingMs, timeState, tickChange, unlockChange, moreTimeChange, testLimitChange, resetChange,
+  MINUTE, limitMs, remainingMs, timeState, tickChange, unlockChange, moreTimeChange, testLimitChange, resetChange, MORE_MINUTES, DAILY_MAX_MIN, capReached,
   MISSIONS, pickMission, createClock,
 } from '../../src/app/playtime.js';
 import { DEFAULT_PROGRESS, freezeProgress } from '../../src/storage/progress.js';
@@ -31,17 +31,33 @@ describe('놀이 시간 계산', () => {
     });
   });
 
-  test('잠금을 풀면 정한 시간만큼 더 놀 수 있다', () => {
+  test('잠금을 풀면 5분 더 놀 수 있다', () => {
     const p = progressWith({ usedMs: 15 * MINUTE });
     const unlocked = { ...p, ...unlockChange(p) };
-    expect(remainingMs(unlocked)).toBe(15 * MINUTE);
+    expect(remainingMs(unlocked)).toBe(MORE_MINUTES * MINUTE);
   });
 
-  test('"15분 더 놀기"는 시간을 넘긴 뒤에 눌러도 지금부터 15분을 준다', () => {
+  test('더 놀기는 시간을 넘긴 뒤에 눌러도 지금부터 5분을 준다', () => {
     const over = progressWith({ usedMs: 19 * MINUTE }); // 제한 15분을 4분 넘김
-    expect(remainingMs({ ...over, ...moreTimeChange(over, 15) })).toBe(15 * MINUTE);
+    expect(remainingMs({ ...over, ...moreTimeChange(over, MORE_MINUTES) })).toBe(5 * MINUTE);
     const left = progressWith({ usedMs: 10 * MINUTE }); // 아직 5분 남음
-    expect(remainingMs({ ...left, ...moreTimeChange(left, 15) })).toBe(20 * MINUTE);
+    expect(remainingMs({ ...left, ...moreTimeChange(left, MORE_MINUTES) })).toBe(10 * MINUTE);
+  });
+
+  test('하루에 놀 수 있는 시간은 늘려도 30분까지만이고, 다 열리면 더 늘릴 수 없다', () => {
+    let p = progressWith({});
+    for (let i = 0; i < 10; i += 1) {
+      p = { ...p, usedMs: limitMs(p) }; // 시간을 다 쓰고 잠긴 상태
+      p = { ...p, ...unlockChange(p) };
+      expect(limitMs(p)).toBeLessThanOrEqual(DAILY_MAX_MIN * MINUTE);
+    }
+    expect(limitMs(p)).toBe(30 * MINUTE);
+    expect(capReached(p)).toBe(true);
+    expect(unlockChange({ ...p, usedMs: 30 * MINUTE })).toEqual({});
+    const mid = { ...p, usedMs: 10 * MINUTE }; // 아직 시간이 남아 있어도 상한(30분)을 넘기는 건 안 된다
+    expect(limitMs({ ...mid, ...moreTimeChange(mid, MORE_MINUTES) })).toBe(30 * MINUTE);
+    const near = progressWith({ bonusMs: 13 * MINUTE, usedMs: 28 * MINUTE }); // 28분까지 열림: 2분만 더
+    expect(limitMs({ ...near, ...moreTimeChange(near, MORE_MINUTES) })).toBe(30 * MINUTE);
   });
 
   test('시험용 1분은 오늘 쓴 시간을 지우고 1분으로 바꾼다', () => {
